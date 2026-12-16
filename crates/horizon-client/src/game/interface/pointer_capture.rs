@@ -2,7 +2,7 @@
 //! `releaseMouse`), the cursor icon, and pausing a world whose window loses focus.
 use super::*;
 
-#[cfg(any(not(target_os = "ios"), test))]
+#[cfg(any(not(any(target_os = "ios", target_os = "tvos")), test))]
 fn studio_suppresses_focus_pause(replay_active: bool, freecam_active: bool) -> bool {
     replay_active || freecam_active
 }
@@ -89,7 +89,7 @@ impl Game<'_> {
     /// `Minecraft.pauseIfInactive`: a window without focus for more than 500 ms
     /// pauses the game. An open screen (books, signs, the pack prompt, a server
     /// dialog) stays instead of pausing (`Gui.setPauseScreen`).
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     pub(super) fn pause_if_inactive(&mut self) {
         if self
             .focus_lost
@@ -192,7 +192,7 @@ impl Game<'_> {
         // screen's quick move and clicks.
         self.reset_inventory_clicks();
         if !capture {
-            #[cfg(target_os = "ios")]
+            #[cfg(any(target_os = "ios", target_os = "tvos"))]
             {
                 self.left = false;
                 self.right = false;

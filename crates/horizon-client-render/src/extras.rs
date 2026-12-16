@@ -390,7 +390,7 @@ impl Extras {
     pub fn set_key(&mut self, name: &str, value: String) -> bool {
         match name {
             SORT_KEY => self.sort_key = value,
-            #[cfg(target_os = "ios")]
+            #[cfg(any(target_os = "ios", target_os = "tvos"))]
             ZOOM_KEY => self.zoom_key = value,
             crate::pvp::HUD_EDITOR_KEY => self.pvp.editor_key = value,
             _ => return false,
@@ -509,7 +509,7 @@ pub const SPLIT_TWO: [&str; 3] = ["Auto", "Side by side", "Top and bottom"];
 /// Three players sharing a window (`splitscreen_three`).
 pub const SPLIT_THREE: [&str; 3] = ["One wide on top", "One tall on the left", "Side by side"];
 
-#[cfg_attr(target_os = "ios", allow(dead_code))]
+#[cfg_attr(any(target_os = "ios", target_os = "tvos"), allow(dead_code))]
 mod desktop_ui {
     use super::{Extras, SORT_KEY};
     /// The settings the Extras page shows, one per row.
@@ -835,19 +835,19 @@ mod desktop_ui {
         }
     }
 }
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 pub use desktop_ui::{Item, rows};
-#[cfg(any(target_os = "ios", test))]
-#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+#[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
+#[cfg_attr(not(any(target_os = "ios", target_os = "tvos")), allow(dead_code))]
 #[path = "extras/mobile_ui.rs"]
 mod mobile_ui;
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 pub use mobile_ui::{Item, rows};
-#[cfg(any(target_os = "ios", test))]
-#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+#[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
+#[cfg_attr(not(any(target_os = "ios", target_os = "tvos")), allow(dead_code))]
 #[path = "extras/native_ios.rs"]
 mod native_ios;
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 pub use native_ios::{
     ZOOM_KEY, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, Zoom, turn_scale, zoom_key_conflicts,
 };

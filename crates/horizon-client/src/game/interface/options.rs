@@ -833,7 +833,7 @@ impl Game<'_> {
     }
 
     /// Only the frame pacer publishes a rate, after combining the active players' limits.
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     pub(super) fn publish_frame_rate(&self, limit: i32) {
         if let Some(window) = &self.window {
             use winit::platform::ios::WindowExtIOS;
@@ -853,7 +853,7 @@ impl Game<'_> {
         if let Some(guest) = &self.splitscreen_guest {
             limit = limit.max(guest.framerate_limit());
         }
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         self.publish_frame_rate(limit);
         match self.settings.horizon.pacing {
             horizon_client::graphics::Pacing::Precise => {

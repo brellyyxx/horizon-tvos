@@ -1,4 +1,4 @@
-// game-module-cfg: not(target_os = "ios")
+// game-module-cfg: not(any(target_os = "ios", target_os = "tvos"))
 //! Horizon's extras in the game (`docs/extras.md`); a native mod's minimap
 //! (`native_minimap`: its tiles, image and HUD) and zoom (`native_zoom`) on the camera; clicks
 //! and frame times for mods (`native_clicks`, `native_frame_rate`).

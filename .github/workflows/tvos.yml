@@ -1,0 +1,51 @@
+name: tvos
+# The game for Apple TV as an unsigned .ipa. No Xcode project: the bundle is the Cargo executable plus Info.plist.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tvos-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  HORIZON_TELEMETRY_URL: "off"
+  TVOS_DEPLOYMENT_TARGET: "17.0"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+  CARGO_PROFILE_RELEASE_LTO: "false"
+  CARGO_PROFILE_RELEASE_DEBUG: "0"
+  CARGO_INCREMENTAL: "0"
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: aarch64-apple-tvos
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          cache-on-failure: true
+      - name: Build the game
+        run: cargo build --release --locked --target aarch64-apple-tvos -p horizon-official --no-default-features --features audio,horizon-extras
+      - name: Bundle the unsigned .ipa
+        run: |
+          set -euo pipefail
+          app=Payload/Horizon.app
+          mkdir -p "$app"
+          cp target/aarch64-apple-tvos/release/horizon-official "$app/Horizon"
+          cp packaging/tvos/Info.plist "$app/Info.plist"
+          plutil -lint "$app/Info.plist"
+          xcrun vtool -show-build "$app/Horizon" | tee build.txt
+          grep -q 'platform TVOS' build.txt
+          zip -qry Horizon-tvos-unsigned.ipa Payload
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Horizon-tvos-unsigned
+          path: Horizon-tvos-unsigned.ipa
+          if-no-files-found: error

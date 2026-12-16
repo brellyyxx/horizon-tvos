@@ -1,5 +1,5 @@
 // game-module-name: extras
-// game-module-cfg: target_os = "ios"
+// game-module-cfg: any(target_os = "ios", target_os = "tvos")
 //! Horizon's extras in the game (`docs/extras.md`): the zoom key and wheel,
 //! clicks for the keystroke overlay, frame times for the FPS counter, the
 //! minimap's tiles and image, and their HUD. Each hook does nothing while its

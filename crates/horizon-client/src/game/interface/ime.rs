@@ -54,7 +54,7 @@ impl Game<'_> {
 
     pub(super) fn owns_window_ime(&self) -> bool {
         self.keyboard_mouse
-            && !(cfg!(target_os = "ios") && self.splitscreen.active && !self.splitscreen.guest)
+            && !(cfg!(any(target_os = "ios", target_os = "tvos")) && self.splitscreen.active && !self.splitscreen.guest)
     }
 
     /// Allow the input method only while a text box has focus.
@@ -64,14 +64,14 @@ impl Game<'_> {
         }
         // UIKit keyboard visibility is owned by the mobile keyboard controls;
         // focusing chat alone must not reopen a keyboard the player hid.
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let want = {
             if self.system_keyboard_up() && !self.text_field_focused() {
                 self.suspend_system_keyboard();
             }
             self.system_keyboard_up()
         };
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         let want = self.text_field_focused();
         let want = want && !self.menu_input_blocked();
         if want != self.ime_allowed {
@@ -200,7 +200,7 @@ impl Game<'_> {
             return;
         }
         // UIKit paste has no composition to finish.
-        if !cfg!(target_os = "ios") || preedit::composing() {
+        if !cfg!(any(target_os = "ios", target_os = "tvos")) || preedit::composing() {
             preedit::mark_committed();
         }
         if text.is_empty() {

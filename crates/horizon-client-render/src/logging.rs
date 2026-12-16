@@ -8,14 +8,14 @@
 //! Messages go through the `log` facade. Horizon's own still print their plain text on stderr,
 //! as they did before the log existed. Other crates, including native mods and their helper
 //! crates, reach the file through INFO too, with their target prefixed to identify the source.
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 #[path = "mobile_log.rs"]
 mod mobile_log;
 
 use std::collections::{HashMap, VecDeque};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, mpsc};
@@ -186,7 +186,7 @@ pub fn format_line(
 }
 
 /// Gzips `text` into the next archive for `date` in `dir`.
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 fn archive(dir: &Path, date: NaiveDate, text: &[u8]) -> io::Result<()> {
     let names: Vec<String> = fs::read_dir(dir)?
         .flatten()
@@ -210,12 +210,12 @@ fn archive(dir: &Path, date: NaiveDate, text: &[u8]) -> io::Result<()> {
 /// Moves what `file` holds into an archive dated `date` and empties it. The file stays open
 /// (and locked), so this works on Windows too.
 fn roll(file: &mut File, dir: &Path, date: NaiveDate) -> io::Result<()> {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     {
         let _ = date;
         mobile_log::rotate(file, dir)
     }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     {
         let mut text = Vec::new();
         file.seek(SeekFrom::Start(0))?;
@@ -251,7 +251,7 @@ pub fn open_latest(dir: &Path) -> io::Result<Option<Latest>> {
         Err(fs::TryLockError::WouldBlock) => return Ok(None),
         Err(fs::TryLockError::Error(e)) => return Err(e),
     }
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     for entry in fs::read_dir(dir)?.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
         if let Some(stem) = name.strip_suffix(".log.gz")
@@ -270,13 +270,13 @@ pub fn open_latest(dir: &Path) -> io::Result<Option<Latest>> {
         .open(dir.join("latest.log"))?;
     let modified = file.metadata()?.modified()?;
     let date = DateTime::<Local>::from(modified).date_naive();
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     if let Err(error) = roll(&mut file, dir, date) {
         // A blocked archive must not stop this session from logging to a
         // still-writable latest.log. Append keeps enforcing the size limit.
         eprintln!("Horizon: could not roll over the log: {error}");
     }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     roll(&mut file, dir, date)?;
     Ok(Some(Latest { file, _lock: lock }))
 }
@@ -293,19 +293,19 @@ enum Out {
     Flush(mpsc::SyncSender<bool>),
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 type OutSender = mpsc::SyncSender<Out>;
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 type OutSender = mpsc::Sender<Out>;
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 static DROPPED_MOBILE_RECORDS: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(0);
 
 fn out_channel() -> (OutSender, mpsc::Receiver<Out>) {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     return mpsc::sync_channel(128);
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     mpsc::channel()
 }
 
@@ -324,10 +324,10 @@ impl Writer {
     fn run(mut self, out: mpsc::Receiver<Out>) {
         let stderr = io::stderr();
         // Remember failed appends until a diagnostic barrier reports them.
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let mut mobile_write_failed = false;
         for msg in out {
-            #[cfg(target_os = "ios")]
+            #[cfg(any(target_os = "ios", target_os = "tvos"))]
             let reported_drops = self.report_dropped_mobile_records();
             match msg {
                 Out::Write {
@@ -352,7 +352,7 @@ impl Writer {
                     if let Some(latest) = &mut self.file {
                         let mut text = lines.join("\n");
                         text.push('\n');
-                        #[cfg(target_os = "ios")]
+                        #[cfg(any(target_os = "ios", target_os = "tvos"))]
                         if let Err(error) = mobile_log::append(&mut latest.file, &self.dir, &text) {
                             DROPPED_MOBILE_RECORDS
                                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -364,7 +364,7 @@ impl Writer {
                             }
                             mobile_write_failed = true;
                         }
-                        #[cfg(not(target_os = "ios"))]
+                        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
                         let _ = latest.file.write_all(text.as_bytes());
                     }
                 }
@@ -373,23 +373,23 @@ impl Writer {
                         .file
                         .as_mut()
                         .is_some_and(|latest| latest.file.flush().is_ok());
-                    #[cfg(target_os = "ios")]
+                    #[cfg(any(target_os = "ios", target_os = "tvos"))]
                     let flushed = flushed && !mobile_write_failed && reported_drops;
                     let answered = done.send(flushed);
                     // A later successful write cannot restore an omitted record.
                     // Retain its failure until a caller receives the barrier result.
-                    #[cfg(target_os = "ios")]
+                    #[cfg(any(target_os = "ios", target_os = "tvos"))]
                     if answered.is_ok() {
                         mobile_write_failed = false;
                     }
-                    #[cfg(not(target_os = "ios"))]
+                    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
                     let _ = answered;
                 }
             }
         }
     }
 
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     fn report_dropped_mobile_records(&mut self) -> bool {
         let dropped = DROPPED_MOBILE_RECORDS.swap(0, std::sync::atomic::Ordering::Relaxed);
         if dropped == 0 {
@@ -539,7 +539,7 @@ fn capped(text: &str, max: usize) -> String {
     text[..end].to_owned()
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 fn bounded_mobile_message(message: &str) -> String {
     let safe = mobile_log::redact(message);
     if safe.len() <= mobile_log::ENTRY_LIMIT {
@@ -557,9 +557,9 @@ fn tap(thread: &str, level: log::Level, message: &str) {
     }
     // Native console listeners are another diagnostic sink on mobile.
     // Redact the full entry before the tap's byte cap can remove a label.
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     let mobile_message = mobile_log::redact(message);
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     let message = mobile_message.as_str();
     let mut lines = TAP.lock().unwrap_or_else(|e| e.into_inner());
     if lines.len() >= TAP_LINES {
@@ -644,9 +644,9 @@ impl Logger {
     fn flush_before(&self, deadline: Instant) -> bool {
         let (done, wait) = mpsc::sync_channel(1);
         let command = Out::Flush(done);
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let mut command = command;
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         loop {
             match self.out.try_send(command) {
                 Ok(()) => break,
@@ -661,7 +661,7 @@ impl Logger {
                 }
             }
         }
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         if self.out.send(command).is_err() {
             return false;
         }
@@ -673,7 +673,7 @@ impl Logger {
 
     /// A full mobile queue drops the entry rather than blocking the game.
     fn enqueue(&self, message: Out) -> Result<(), Out> {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         return match self.out.try_send(message) {
             Ok(()) => Ok(()),
             Err(mpsc::TrySendError::Full(Out::Write { .. })) => {
@@ -683,7 +683,7 @@ impl Logger {
             Err(mpsc::TrySendError::Full(message)) => Err(message),
             Err(mpsc::TrySendError::Disconnected(message)) => Err(message),
         };
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         self.out.send(message).map_err(|error| error.0)
     }
 
@@ -692,11 +692,11 @@ impl Logger {
     }
 
     fn send(&self, thread: &str, level: log::Level, message: &str, stderr: Option<String>) {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let safe = bounded_mobile_message(message);
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let message = safe.as_str();
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let stderr = stderr.map(|s| bounded_mobile_message(&s));
         let now = Local::now();
         // As log4j writes a multi-line message: the pattern once, the rest as it is.
@@ -906,7 +906,7 @@ mod tests {
         let kept = take_tapped();
         let line = kept.last().unwrap();
         assert_eq!(line.thread, "t".repeat(TAP_THREAD_BYTES));
-        if cfg!(target_os = "ios") {
+        if cfg!(any(target_os = "ios", target_os = "tvos")) {
             assert_eq!(line.message, "tap probe long [redacted]");
             write_as("Server thread", log::Level::Info, "Token\t=opaque-fixture");
             assert_eq!(
@@ -978,9 +978,9 @@ mod tests {
     #[test]
     fn the_export_barrier_waits_for_already_queued_messages() {
         let dir = tempfile::tempdir().unwrap();
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let (out, receive) = mpsc::sync_channel(1);
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         let (out, receive) = out_channel();
         let writer = Writer {
             file: Some(open_latest(dir.path()).unwrap().unwrap()),
@@ -996,7 +996,7 @@ mod tests {
         logger.write("Render thread", log::Level::Error, "latest diagnostic");
         let latest = dir.path().join("latest.log");
         assert!(fs::read_to_string(&latest).unwrap().is_empty());
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         assert!(!logger.flush_before(Instant::now() + Duration::from_millis(10)));
 
         let handle = std::thread::spawn(move || writer.run(receive));

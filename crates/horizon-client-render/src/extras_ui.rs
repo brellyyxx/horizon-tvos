@@ -10,24 +10,24 @@ use crate::{
 };
 use horizon_hooks::pages::{self as added, Act, Label};
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 use crate::options_ui::Page;
 
 const TITLE: &str = "horizon.pages.extras";
 const ABOUT: &str = "horizon.pages.extras.tooltip";
 /// The group of the mod that replaced an extra.
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 const MODS: &str = "horizon.pages.mods";
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 const ZOOM: &str = "horizon.extras.zoom";
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 const ZOOM_INSTALL: &str = "horizon.extras.zoom_mod_install";
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 const MOD_SETTINGS: &str = "horizon.mods.settings";
 /// Its descriptions run long, as tooltips they were: most need more than two lines.
 const NOTE_LINES: usize = 5;
 /// The official native mod that took over from the Zoom extra (#8713).
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 const ZOOM_ID: &str = "zoom";
 
 /// A row of the page.
@@ -35,14 +35,14 @@ const ZOOM_ID: &str = "zoom";
 pub(crate) enum ExtraRow {
     Item(Item),
     /// The Zoom mod, at this place among the installed ones, on or off.
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     Zoom(usize),
     /// Its own settings page.
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     ZoomSettings(usize),
     /// It isn't installed: where to get it. A note, not a button: Options > Mods already has the
     /// one way into the Mods page (`every_setting_and_page_is_reached_from_one_place`).
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     ZoomInstall,
     /// Row `.1` of the section registered page `.0` adds (`Place::Extras`).
     Added(usize, usize),
@@ -183,7 +183,7 @@ fn item_row(item: Item, s: &Settings) -> Row<ExtraRow> {
 
 /// Zoom, the FPS counter, Keystrokes and the Minimap are official mods now; Extras keeps a way to
 /// the one players look for here.
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 fn zoom_rows(s: &Settings) -> Vec<Row<ExtraRow>> {
     let installed = &s.mods.installed;
     let found = installed
@@ -227,14 +227,14 @@ impl Screen for ExtrasScreen {
         shell::stamp_of(&(&s.extras, &s.mods, added))
     }
     fn sheets(&self, s: &Settings) -> Vec<Sheet<(), ExtraRow>> {
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         let mut groups = vec![Group {
             name: MODS,
             rows: zoom_rows(s),
         }];
         // Mobile keeps the built-in zoom and its key/level settings in
         // mobile_ui::rows; native mod compilation is a desktop launcher flow.
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let mut groups = Vec::new();
         for row in extras::rows() {
             match row {
@@ -258,18 +258,18 @@ impl Screen for ExtrasScreen {
                 item.cycle(&mut s.extras, back);
                 vec![Output::Event(Event::Changed)]
             }
-            #[cfg(not(target_os = "ios"))]
+            #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
             ExtraRow::Zoom(i) => {
                 s.mods.toggle(i);
                 vec![Output::Event(Event::Changed)]
             }
-            #[cfg(not(target_os = "ios"))]
+            #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
             ExtraRow::ZoomSettings(i) => vec![
                 Output::Event(Event::ButtonClick),
                 Output::Push(Page::NativeMod(i)),
                 Output::Event(Event::NativeSettings(i)),
             ],
-            #[cfg(not(target_os = "ios"))]
+            #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
             ExtraRow::ZoomInstall => Vec::new(),
             ExtraRow::Added(page, r) => {
                 act(page, r, if back { Act::PressBack } else { Act::Press })
@@ -371,7 +371,7 @@ mod tests {
             Some(vec![Output::Event(Event::Changed)])
         );
         assert!(s.extras.sort);
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         assert_eq!(screen.wheel_step(&mut s, ExtraRow::Zoom(0), true), None);
     }
 

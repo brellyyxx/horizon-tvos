@@ -381,6 +381,7 @@ impl WinitView {
         });
         let this: Retained<Self> = unsafe { msg_send_id![super(this), initWithFrame: frame] };
 
+        if !cfg!(target_os = "tvos") {
         this.setMultipleTouchEnabled(true);
         let hover = unsafe {
             UIHoverGestureRecognizer::initWithTarget_action(
@@ -390,6 +391,7 @@ impl WinitView {
             )
         };
         this.addGestureRecognizer(&hover);
+        }
 
         if let Some(scale_factor) = window_attributes.platform_specific.scale_factor {
             this.setContentScaleFactor(scale_factor as _);
@@ -654,6 +656,7 @@ impl WinitView {
         for press in presses {
             // UIKey is present only for keyboard presses (iOS 13.4+, app minimum is 16).
             let Some(key) = (unsafe { press.key(MainThreadMarker::from(self)) }) else {
+                handled |= cfg!(target_os = "tvos");
                 continue;
             };
             handled = true;

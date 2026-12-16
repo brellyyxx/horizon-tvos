@@ -1460,7 +1460,7 @@ impl Game<'_> {
             self.bed_chat_focus(true);
             // A physical tap on the text field also reopens a keyboard the
             // player hid. Controller/keyboard focus keeps its own OSK policy.
-            if cfg!(target_os = "ios") && !self.pad_synthetic_input() {
+            if cfg!(any(target_os = "ios", target_os = "tvos")) && !self.pad_synthetic_input() {
                 self.show_system_keyboard();
             }
         }

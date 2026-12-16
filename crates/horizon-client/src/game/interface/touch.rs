@@ -21,11 +21,11 @@ use winit::{
 
 #[derive(Default)]
 pub(super) struct TouchInput {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     cursor: touch::desktop::Cursor,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     cursor_screen: Option<u64>,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     cursor_pending: Vec<CursorEdge>,
     fingers: Touches,
     more: bool,
@@ -47,36 +47,36 @@ pub(super) struct TouchInput {
     /// The button a finger held still on the world is holding down: attack to mine, or use to eat, drink or
     /// draw a bow.
     holding: Option<MouseButton>,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     cursor_down: [bool; 3],
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     cursor_cancelled: [Option<u64>; 3],
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     cursor_delivery: Option<ClickContext>,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     cursor_drawn: Option<(u64, (f32, f32))>,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     click_contexts: Vec<(u64, ClickContext)>,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     native_surface: Option<(u64, (f32, f32))>,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     cursor_keys: Vec<Control>,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     native_pending: Vec<(touch::desktop::Physical, f64, u64)>,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     native_keys: Vec<KeyCode>,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     native_mouse: [bool; 3],
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     custom_keys: Vec<KeyCode>,
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     custom_mouse: [bool; 3],
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     native_screen: Option<u64>,
     clock: Option<Instant>,
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 #[derive(Clone, Debug, PartialEq)]
 struct ClickContext {
     at: (f32, f32),
@@ -88,7 +88,7 @@ struct ClickContext {
     guard: horizon_client::widgets::PointerGuard,
     surface: Option<(u64, (f32, f32))>,
 }
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 struct CursorEdge {
     button: Option<(MouseButton, bool)>,
     due: u64,
@@ -216,7 +216,7 @@ impl Game<'_> {
 
     pub(super) fn touch_keyboard_used(&mut self, event_loop: &dyn EventLoopCtl) {
         self.touch_release_menu(event_loop);
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         if !self.touch_playing() {
             self.touch_native_handoff();
         }
@@ -227,7 +227,7 @@ impl Game<'_> {
 
     pub(super) fn touch_mouse_used(&mut self, event_loop: &dyn EventLoopCtl) {
         self.touch_release_menu(event_loop);
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         if !self.touch_playing() {
             self.touch_native_handoff();
         }
@@ -243,7 +243,7 @@ impl Game<'_> {
     fn touch_shown(&self) -> bool {
         self.accepts_phone_touch()
             && (self.touch.seen
-                || cfg!(any(target_os = "ios", target_os = "android"))
+                || cfg!(any(any(target_os = "ios", target_os = "tvos"), target_os = "android"))
                 || std::env::var_os("HORIZON_TOUCH").is_some_and(|v| v == "1"))
     }
 
@@ -277,7 +277,7 @@ impl Game<'_> {
             touch.location.y as f32 / batch.scale,
         );
         let playing = self.touch_playing();
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         if !playing && (touch::cursor_mode() || horizon_ios_launcher::native_gestures_available()) {
             let auxiliary = self
                 .touch
@@ -319,14 +319,14 @@ impl Game<'_> {
             }
             return Ok(());
         }
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         {
             self.touch.fingers.direct_look = horizon_ios_launcher::native_gestures_available();
             self.touch.fingers.capture_buttons = true;
         }
         let layout = self.visible_touch_layout(batch.width, batch.height);
         self.touch.fingers.forward_lock = touch::forward_lock();
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let layout: Vec<_> = layout
             .into_iter()
             .filter(|(control, _)| {
@@ -365,7 +365,7 @@ impl Game<'_> {
             TouchPhase::Cancelled => self.touch.fingers.cancel(touch.id),
         };
         let result = self.touch_act(out, batch.scale, touch.phase == TouchPhase::Cancelled);
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         self.touch_record_click_context();
         result
     }
@@ -374,7 +374,7 @@ impl Game<'_> {
     /// No release is routed through a possibly replaced screen; the boundary
     /// already released gameplay holds and the screen's drag state.
     pub(super) fn cancel_touch_for_reload(&mut self) {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         {
             self.touch_cursor_reset();
             self.touch_native_reset();
@@ -384,7 +384,7 @@ impl Game<'_> {
         self.touch.window_buttons.clear();
         self.touch_drag_button = None;
         let _released = self.touch.fingers.release_all();
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         for action in _released {
             if let Out::Release(control) = action
                 && let Some(key) = key_of(control)
@@ -401,7 +401,7 @@ impl Game<'_> {
     /// Once a frame: a held finger starts mining, held-back clicks release, and a screen that opened over the
     /// game lets go of every finger on it.
     pub(super) fn touch_frame(&mut self, event_loop: &dyn EventLoopCtl) {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         self.touch_cursor_flush(event_loop);
         if self.menu_input_blocked() {
             self.cancel_touch_for_reload();
@@ -412,18 +412,18 @@ impl Game<'_> {
             horizon_gamecontroller::mouse_connected(),
         );
         if !self.touch_shown() {
-            #[cfg(target_os = "ios")]
+            #[cfg(any(target_os = "ios", target_os = "tvos"))]
             {
                 self.touch_native_reset();
                 horizon_ios_launcher::touch_gestures(0, 2, (0.0, 0.0), 1.0);
             }
             return;
         }
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         self.touch_native_frame(event_loop);
         let playing = self.touch_playing();
         self.touch_refresh_activity(playing);
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         self.touch_cursor_frame(event_loop, playing);
         if playing {
             self.touch_release_menu(event_loop);
@@ -480,7 +480,7 @@ impl Game<'_> {
     }
 
     pub(super) fn touch_effective_modifiers(&self) -> winit::keyboard::ModifiersState {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         {
             if let Some(context) = &self.touch.cursor_delivery {
                 return context.modifiers;
@@ -494,13 +494,13 @@ impl Game<'_> {
             }
             modifiers
         }
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         {
             self.modifiers
         }
     }
     pub(super) fn touch_shift_held(&self) -> bool {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         {
             self.touch.cursor_delivery.as_ref().map_or_else(
                 || {
@@ -510,7 +510,7 @@ impl Game<'_> {
                 |context| context.touch_shift,
             )
         }
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         {
             false
         }
@@ -521,9 +521,9 @@ impl Game<'_> {
     /// Live touch sources for the shared attack/use mapping. Short taps remain
     /// held until their delayed release; a long press lives in `holding`.
     pub(super) fn touch_holds_mouse_mapping(&self, button: MouseButton) -> bool {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let explicit = self.touch_raw_holds_mouse_mapping(button);
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         let explicit = match button {
             MouseButton::Left => self.touch.fingers.held(Control::LeftClick),
             MouseButton::Right => self.touch.fingers.held(Control::RightClick),
@@ -554,7 +554,7 @@ impl Game<'_> {
             .is_some_and(|info| info.consumable.is_some())
     }
 
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     fn touch_key_held(&self, key: KeyCode) -> bool {
         (self.touch.native_keys.contains(&key) || self.touch.custom_keys.contains(&key))
             || [
@@ -578,7 +578,7 @@ impl Game<'_> {
                     && (self.touch.fingers.held(c) || self.touch.cursor_keys.contains(&c))
             })
     }
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     fn touch_raw_key(&mut self, key: KeyCode, pressed: bool) -> Result<()> {
         if !pressed && self.touch_key_held(key) {
             return Ok(());
@@ -596,7 +596,7 @@ impl Game<'_> {
         self.touch_map_raw_key(key, pressed)
     }
 
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     fn touch_cancel_key(&mut self, key: KeyCode) -> Result<()> {
         if self.touch_key_held(key) {
             return Ok(());
@@ -606,7 +606,7 @@ impl Game<'_> {
     }
 
     /// Drop a touch-owned debug modifier without running its key-up action.
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     fn touch_cancel_debug_modifier(&mut self, key: KeyCode) {
         if !self.physical_keys.contains(&key)
             && horizon_client::keybinds::key_name(key)
@@ -619,7 +619,7 @@ impl Game<'_> {
         }
     }
 
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     fn touch_map_raw_key(&mut self, key: KeyCode, pressed: bool) -> Result<()> {
         for mapped in self.settings.keys.translate_all(key) {
             match mapped {
@@ -633,7 +633,7 @@ impl Game<'_> {
         Ok(())
     }
 
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     fn touch_raw_button(&mut self, button: MouseButton, pressed: bool) -> Result<()> {
         let input = horizon_client::keybinds::mouse_name(button);
         for mapped in self.settings.keys.translate_mouse_all(button) {
@@ -658,7 +658,7 @@ impl Game<'_> {
         for o in out {
             // UIKit recognizes tap/long-press actions in a current bundle.
             // Do not also dispatch the fallback Rust recognizer's outputs.
-            #[cfg(target_os = "ios")]
+            #[cfg(any(target_os = "ios", target_os = "tvos"))]
             if horizon_ios_launcher::native_gestures_available()
                 && matches!(o, Out::Tap | Out::MineStart | Out::MineEnd)
             {
@@ -674,7 +674,7 @@ impl Game<'_> {
                         self.mapped_key(key, false, false, key, Source::Touch)?;
                     }
                 }
-                #[cfg(target_os = "ios")]
+                #[cfg(any(target_os = "ios", target_os = "tvos"))]
                 Out::Press(Control::Hotbar(_))
                     if horizon_ios_launcher::native_gestures_available() => {}
                 Out::Press(Control::Hotbar(slot)) => self.selected = usize::from(slot),
@@ -688,7 +688,7 @@ impl Game<'_> {
                     if down {
                         self.touch_grab();
                     }
-                    #[cfg(target_os = "ios")]
+                    #[cfg(any(target_os = "ios", target_os = "tvos"))]
                     self.touch_raw_button(
                         if control == Control::MiddleClick {
                             MouseButton::Middle
@@ -699,7 +699,7 @@ impl Game<'_> {
                         },
                         down,
                     )?;
-                    #[cfg(not(target_os = "ios"))]
+                    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
                     self.mouse_mapping(
                         if control == Control::MiddleClick {
                             MouseButton::Middle
@@ -714,13 +714,13 @@ impl Game<'_> {
                 }
                 Out::Press(control) | Out::Release(control) => {
                     if let Some(key) = key_of(control) {
-                        #[cfg(target_os = "ios")]
+                        #[cfg(any(target_os = "ios", target_os = "tvos"))]
                         if _cancelled && matches!(o, Out::Release(_)) {
                             self.touch_cancel_key(key)?;
                         } else {
                             self.touch_raw_key(key, matches!(o, Out::Press(_)))?;
                         }
-                        #[cfg(not(target_os = "ios"))]
+                        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
                         self.mapped_key(
                             key,
                             matches!(o, Out::Press(_)),
@@ -937,7 +937,7 @@ impl Game<'_> {
     /// Cancel a menu gesture when another device takes over or the world opens.
     /// A release belongs to the same menu screen.
     fn touch_release_menu(&mut self, event_loop: &dyn EventLoopCtl) {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         if self.touch.cursor_screen.is_some() {
             self.touch_cursor_reset();
             self.touch_cursor_flush(event_loop);
@@ -1096,14 +1096,14 @@ impl Game<'_> {
 impl Game<'_> {
     /// Draw Close and Keyboard beside open screens that need them and sync the cursor layout.
     pub(super) fn draw_touch_close(&mut self, batch: &mut HudBatch) {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         {
             self.touch.cursor_drawn = Some((self.key_screen(), self.cursor));
         }
         if !touch::controls_visible() || self.hardware_hides_touch() || self.touch_on_phone() {
             return;
         }
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         if !self.touch_playing()
             && (touch::cursor_mode() || horizon_ios_launcher::native_gestures_available())
         {
@@ -1300,7 +1300,7 @@ fn shadowed(r: touch::Rect, mut mark: impl FnMut(touch::Rect, u32)) {
     mark([r[0] + off, r[1] + off, r[2], r[3]], rgba(63, 63, 63, 230));
     mark(r, rgba(255, 255, 255, 240));
 }
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 impl Game<'_> {
     fn touch_render_point(&self, at: (f32, f32)) -> (f32, f32) {
         let at = self.screen_point(at);
@@ -1650,7 +1650,7 @@ impl Game<'_> {
     }
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 fn gesture_modifiers(bits: u32) -> winit::keyboard::ModifiersState {
     use winit::keyboard::ModifiersState as M;
     let mut value = M::empty();
@@ -1660,7 +1660,7 @@ fn gesture_modifiers(bits: u32) -> winit::keyboard::ModifiersState {
     value
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 fn gesture_key(code: u16) -> Option<KeyCode> {
     let name = match code {
         65..=90 => format!("key.keyboard.{}", char::from_u32(u32::from(code) + 32)?),
@@ -1723,7 +1723,7 @@ fn gesture_key(code: u16) -> Option<KeyCode> {
     horizon_client::keybinds::key_code(&name)
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 impl Game<'_> {
     fn touch_raw_holds_mouse_mapping(&self, button: MouseButton) -> bool {
         for (index, raw, control) in [
@@ -2046,7 +2046,7 @@ impl Game<'_> {
             .filter(|(c, _)| {
                 // No controller overlay outside a world, including stale player
                 // state while returning to the title. Painting and hit tests agree.
-                if self.player.is_none() || self.title.is_some() {
+                if cfg!(target_os = "tvos") || self.player.is_none() || self.title.is_some() {
                     return false;
                 }
                 if self.touch.hidden {

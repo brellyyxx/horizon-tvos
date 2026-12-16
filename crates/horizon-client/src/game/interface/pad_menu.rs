@@ -2154,7 +2154,7 @@ impl Game<'_> {
 
     /// A manual hide belongs to the old screen, even when focus moves
     /// directly to a text field on the new one.
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     pub(super) fn reset_system_keyboard_for_screen(&mut self) {
         self.pad.menu.system_keyboard_hidden = false;
         self.suspend_system_keyboard();
@@ -2180,7 +2180,7 @@ impl Game<'_> {
             // The next field to take the focus asks for the keyboard again.
             self.pad.menu.system_keyboard_hidden = false;
         }
-        let want = cfg!(target_os = "ios")
+        let want = cfg!(any(target_os = "ios", target_os = "tvos"))
             && !self.menu_input_blocked()
             && focused
             && self.pad.menu.osk.is_none()

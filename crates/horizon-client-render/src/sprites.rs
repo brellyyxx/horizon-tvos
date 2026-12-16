@@ -467,7 +467,7 @@ impl Sprites {
     /// layer or in the disk cache is skipped; what fails to decode is left for the insert,
     /// which reports it.
     pub fn prefetch<'a>(&mut self, names: impl IntoIterator<Item = &'a str>) {
-        let budget = if cfg!(any(target_os = "ios", target_os = "android")) {
+        let budget = if cfg!(any(any(target_os = "ios", target_os = "tvos"), target_os = "android")) {
             64 << 20
         } else {
             256 << 20
@@ -493,7 +493,7 @@ impl Sprites {
                 + d.animation.as_ref().map_or(0, String::len)
         };
         let mut remaining = budget.saturating_sub(self.ready.values().map(bytes).sum());
-        let batch = if cfg!(any(target_os = "ios", target_os = "android")) {
+        let batch = if cfg!(any(any(target_os = "ios", target_os = "tvos"), target_os = "android")) {
             2
         } else {
             4

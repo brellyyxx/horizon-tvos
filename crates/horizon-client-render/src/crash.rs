@@ -179,7 +179,7 @@ impl Report {
     }
 }
 
-#[cfg(any(target_os = "ios", test))]
+#[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
 fn bundle_version_label(version: &str, build: Option<&str>) -> Option<String> {
     let valid = |value: &str| {
         let mut parts = value.split('.');
@@ -195,7 +195,7 @@ fn bundle_version_label(version: &str, build: Option<&str>) -> Option<String> {
     })
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 fn ios_bundle_version() -> Option<String> {
     use objc2_foundation::{NSBundle, NSString};
     let bundle = NSBundle::mainBundle();
@@ -217,7 +217,7 @@ fn ios_bundle_version() -> Option<String> {
 /// version alone.
 pub fn version() -> String {
     // iOS release packaging stamps Info.plist after compiling the executable.
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     if let Some(label) = ios_bundle_version() {
         return label;
     }
@@ -1136,7 +1136,7 @@ mod tests {
 
     #[test]
     fn a_release_reports_its_built_in_version() {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         if let Some(label) = super::ios_bundle_version() {
             assert_eq!(super::version(), label);
             return;

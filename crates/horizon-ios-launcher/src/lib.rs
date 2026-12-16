@@ -53,7 +53,7 @@ impl Drop for Request {
 static QUEUE: Mutex<VecDeque<Request>> = Mutex::new(VecDeque::new());
 
 /// Bundled iOS builds expose accounts and game management before Play.
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 const ENABLED: bool = true;
 
 /// The native launcher fully covers the game's surface. Its bridge still needs polling.
@@ -361,9 +361,9 @@ pub fn waiting() -> bool {
 
 /// Whether this bundle carries the launcher, which holds the game until it is started.
 fn bundled() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     return ENABLED && ios::framework().is_some();
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     false
 }
 
@@ -385,9 +385,9 @@ pub fn present() -> bool {
 /// Show the launcher over the game again (Quit Game, which an iPhone app does not do itself). False when this
 /// build or bundle has none; the launcher ignores a second request while it is up.
 pub fn show() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     return ENABLED && ios::present();
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     false
 }
 
@@ -396,9 +396,9 @@ pub fn show() -> bool {
 /// launcher is switched on, since it only needs the framework. False when this build or bundle has none, and the
 /// game's own download screen is all there is.
 pub fn present_download() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     return ios::call(ios::DOWNLOAD);
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     false
 }
 
@@ -408,13 +408,13 @@ pub fn present_download() -> bool {
 /// An older/missing launcher keeps the original layout and visibility.
 pub fn touch_preferences() -> ([f32; 100], u32) {
     let positions = [f32::NAN; 100];
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     let (positions, hidden) = {
         let mut positions = positions;
         let hidden = ios::touch_preferences(&mut positions);
         (positions, hidden)
     };
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     let hidden = 0;
     (positions, hidden)
 }
@@ -435,9 +435,9 @@ pub struct TouchGesture {
 }
 
 pub fn touch_gestures(screen: u64, flags: u32, size: (f64, f64), scale: f64) -> Vec<TouchGesture> {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     return ios::touch_gestures(screen, flags, size, scale);
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     {
         let _ = (screen, flags, size, scale);
         Vec::new()
@@ -450,18 +450,18 @@ pub fn next_touch_context() -> u64 {
     NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 pub fn set_touch_context(context: u64) {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     ios::set_touch_context(context);
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     let _ = context;
 }
 /// Live virtual modifiers, read only from the UIKit/game main thread.
 pub fn touch_modifiers() -> u32 {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     {
         ios::touch_modifiers()
     }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     {
         0
     }
@@ -469,17 +469,17 @@ pub fn touch_modifiers() -> u32 {
 /// Whether this bundle contains the native recognizer bridge. Older launcher
 /// frameworks keep the engine's existing direct-touch fallback.
 pub fn native_gestures_available() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     {
         ios::gesture_poll().is_some()
     }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     {
         false
     }
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 mod ios {
     use std::ffi::{CStr, CString, c_char, c_void};
 

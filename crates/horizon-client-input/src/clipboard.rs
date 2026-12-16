@@ -205,7 +205,7 @@ mod system {
             self.copied.borrow().clone()
         }
         pub fn text(&self) -> String {
-            #[cfg(target_os = "ios")]
+            #[cfg(any(target_os = "ios", target_os = "tvos"))]
             if let Some(text) = horizon_gamecontroller::clipboard_text() {
                 return text;
             }
@@ -215,7 +215,7 @@ mod system {
             if text.is_empty() {
                 return;
             }
-            #[cfg(target_os = "ios")]
+            #[cfg(any(target_os = "ios", target_os = "tvos"))]
             horizon_gamecontroller::set_clipboard_text(text);
             *self.copied.borrow_mut() = Some(text.to_owned());
         }

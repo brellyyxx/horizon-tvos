@@ -1,5 +1,5 @@
 //! Settings for the native mobile extras.
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
 use super::native_ios::{ZOOM_KEY, ZOOM_LEVELS};
 use super::*;
 /// The settings the Extras page shows, one per row.
@@ -532,9 +532,9 @@ mod tests {
             item.cycle(&mut extras, true);
             assert_eq!(extras, before, "{item:?} must still cycle backwards");
         }
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         assert!(extras.set_key(ZOOM_KEY, "key.keyboard.c".into()));
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         {
             extras.zoom_key = "key.keyboard.c".into();
         }

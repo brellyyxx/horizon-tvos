@@ -1481,7 +1481,7 @@ fn icon_buttons_show_their_tooltip_while_hovered() {
         let min_x = tail.iter().map(|v| v.pos[0]).fold(f32::MAX, f32::min);
         let min_y = tail.iter().map(|v| v.pos[1]).fold(f32::MAX, f32::min);
         // Desktop also has the account icon; iOS manages accounts in its launcher.
-        let offset = if cfg!(target_os = "ios") { 0.0 } else { 12.0 };
+        let offset = if cfg!(any(target_os = "ios", target_os = "tvos")) { 0.0 } else { 12.0 };
         assert_eq!(
             (min_x, min_y),
             (top_left.0 - offset, top_left.1),

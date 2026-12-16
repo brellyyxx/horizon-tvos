@@ -236,50 +236,50 @@ pub fn layout_with_positions(w: f32, h: f32, positions: &[f32]) -> Vec<(Control,
 }
 
 pub fn layout(w: f32, h: f32) -> Vec<(Control, Rect)> {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     return layout_with_positions(w, h, &horizon_ios_launcher::touch_preferences().0);
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     layout_with_positions(w, h, &[])
 }
 
 pub fn cursor_mode() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     {
         horizon_ios_launcher::touch_preferences().1 & 2 != 0
     }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     {
         false
     }
 }
 pub fn mouse_gestures() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     {
         horizon_ios_launcher::touch_preferences().1 & 8 == 0
     }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     {
         true
     }
 }
 
 pub fn hotbar_gestures() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     {
         horizon_ios_launcher::touch_preferences().1 & 16 == 0
     }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     {
         true
     }
 }
 
 pub fn joystick_mode() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     {
         horizon_ios_launcher::touch_preferences().1 & 4 != 0
     }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     {
         false
     }
@@ -287,9 +287,9 @@ pub fn joystick_mode() -> bool {
 
 /// Paint can disappear for a clean capture without disabling the touch regions.
 pub fn controls_visible() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     return horizon_ios_launcher::touch_preferences().1 & 1 == 0;
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     true
 }
 
@@ -891,7 +891,7 @@ mod stick_gesture_tests {
 }
 
 pub fn opacity(control: Control) -> f32 {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     {
         if let Some(i) = EDITABLE.iter().position(|c| *c == control) {
             let v = horizon_ios_launcher::touch_preferences().0[80 + i];
@@ -904,11 +904,11 @@ pub fn opacity(control: Control) -> f32 {
     1.0
 }
 pub fn forward_lock() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     {
         horizon_ios_launcher::touch_preferences().1 & 32 != 0
     }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     false
 }
 pub fn lock_rect(r: Rect) -> Rect {

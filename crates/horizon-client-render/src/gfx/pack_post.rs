@@ -1614,7 +1614,7 @@ fn compile(
         .min(jobs.len().max(1));
     // Driver pipeline translation is recursive; iOS worker defaults are too small.
     // Keep compilation bounded on memory-constrained mobile devices.
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     let threads = threads.min(2);
     let next = AtomicUsize::new(0);
     let refused = std::sync::Mutex::new(None);

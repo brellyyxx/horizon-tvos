@@ -9,11 +9,11 @@ pub(crate) mod runtime_environment;
 /// Establish the native app's trusted Files-visible working directory before
 /// relative launch paths are frozen. Requested game-dir/account IO still waits
 /// until after validation and leases; this is platform sandbox initialization.
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 fn into_app_sandbox() -> Result<std::path::PathBuf, String> {
     let documents = std::env::var_os("HOME")
         .filter(|home| !home.is_empty())
-        .map(|home| std::path::PathBuf::from(home).join("Documents"))
+        .map(|home| std::path::PathBuf::from(home).join(if cfg!(target_os = "tvos") { "Library/Caches" } else { "Documents" }))
         .ok_or("iOS gave this app no HOME")?;
     let describe = |error: std::io::Error| format!("{}: {error}", documents.display());
     std::fs::create_dir_all(&documents).map_err(describe)?;
@@ -42,7 +42,7 @@ impl Startup {
 pub fn prepare() -> Startup {
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     horizon_mod_package::holder::enter();
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     if let Err(error) = into_app_sandbox() {
         eprintln!("Horizon: {error}");
         std::process::exit(game::exit_code::USAGE);
@@ -133,7 +133,7 @@ pub fn start<G>(
     horizon_threads::configure_allocator();
     // Before the event loop: iOS asks for the AirPlay scene's delegate by name when a display connects.
     horizon_airplay::register();
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     let documents = match into_app_sandbox() {
         Ok(documents) => documents,
         Err(error) => {
@@ -194,7 +194,7 @@ pub fn start<G>(
     // Mods' startup bars and lines (`RegistrationContext::progress`), before they register.
     game::startup_progress::install(side == "server");
     // What a phone does with its files before the game looks for them, once the log can say so.
-    #[cfg(any(target_os = "ios", target_os = "android"))]
+    #[cfg(any(any(target_os = "ios", target_os = "tvos"), target_os = "android"))]
     {
         // A swap that a flat battery or a crash left half done is finished, or the old tree put back,
         // before anything reads the folder it was working on.

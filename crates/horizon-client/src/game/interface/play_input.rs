@@ -192,7 +192,7 @@ impl Game<'_> {
                             self.screen,
                             self.title.is_some(),
                             self.screen_over_playing(),
-                        ) || (cfg!(target_os = "ios") && !pressed),
+                        ) || (cfg!(any(target_os = "ios", target_os = "tvos")) && !pressed),
                         action,
                     ) {
                         if self.shared_default_acts(button, horizon_client::keybinds::key_name(key))

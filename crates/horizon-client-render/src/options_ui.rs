@@ -6368,7 +6368,7 @@ mod tests {
         );
     }
 
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     #[test]
     fn extras_keeps_native_zoom_without_a_mod_install_prompt() {
         use crate::settings_shell::Hosted;
@@ -6395,7 +6395,7 @@ mod tests {
         assert_ne!(settings.extras.zoom, before);
     }
 
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     #[test]
     fn extras_reaches_the_zoom_mod_that_replaced_the_extra() {
         let atlas = atlas();

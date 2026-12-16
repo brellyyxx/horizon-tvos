@@ -308,7 +308,7 @@ fn download_file_within(
     Ok(path)
 }
 
-#[cfg(any(target_os = "ios", test))]
+#[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
 static ACTIVE_STAGING: std::sync::Mutex<Vec<PathBuf>> = std::sync::Mutex::new(Vec::new());
 
 struct StagedDownload {
@@ -318,7 +318,7 @@ struct StagedDownload {
 impl StagedDownload {
     fn open(dir: &Path) -> io::Result<(Self, fs::File)> {
         let path = dir.join(format!("download{:016x}.tmp", rand_suffix()));
-        #[cfg(any(target_os = "ios", test))]
+        #[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
         let mut active = ACTIVE_STAGING
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -327,7 +327,7 @@ impl StagedDownload {
             .write(true)
             .create_new(true)
             .open(&path)?;
-        #[cfg(any(target_os = "ios", test))]
+        #[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
         active.push(path.clone());
         Ok((Self { path }, file))
     }
@@ -335,17 +335,17 @@ impl StagedDownload {
 
 impl Drop for StagedDownload {
     fn drop(&mut self) {
-        #[cfg(any(target_os = "ios", test))]
+        #[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
         let mut active = ACTIVE_STAGING
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let _ = fs::remove_file(&self.path);
-        #[cfg(any(target_os = "ios", test))]
+        #[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
         active.retain(|path| *path != self.path);
     }
 }
 
-#[cfg(any(target_os = "ios", test))]
+#[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
 fn is_staged_download(root: &Path, path: &Path) -> bool {
     let Some(parent) = path.parent().filter(|parent| parent.parent() == Some(root)) else {
         return false;
@@ -430,7 +430,7 @@ pub fn vacuum(dir: &Path, max_files: usize) {
             if meta.is_dir() {
                 stack.push(path);
             } else if meta.is_file() && path.parent() != Some(dir) {
-                #[cfg(any(target_os = "ios", test))]
+                #[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
                 if is_staged_download(dir, &path) {
                     let active = ACTIVE_STAGING
                         .lock()
@@ -483,7 +483,7 @@ pub fn vacuum(dir: &Path, max_files: usize) {
     }
     emptied.remove(dir);
     for d in emptied {
-        #[cfg(any(target_os = "ios", test))]
+        #[cfg(any(any(target_os = "ios", target_os = "tvos"), test))]
         let _active = ACTIVE_STAGING
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);

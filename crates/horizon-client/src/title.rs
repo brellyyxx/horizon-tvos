@@ -2659,11 +2659,11 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
             (Mode::Main, Some(10)) => {
                 // iOS owns its account in the native launcher and Keychain. Opening a
                 // second device-code account here could leave the two identities out of sync.
-                #[cfg(target_os = "ios")]
+                #[cfg(any(target_os = "ios", target_os = "tvos"))]
                 {
                     Action::None
                 }
-                #[cfg(not(target_os = "ios"))]
+                #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
                 {
                     self.set_mode(Mode::Account);
                     Action::None
@@ -4344,8 +4344,8 @@ mod classic_tests {
             let buttons = title.buttons(w, h);
             let cx = (w / 2.0).floor();
             let y = (h / 4.0).floor() + 48.0;
-            let start = cx - if cfg!(target_os = "ios") { 46.0 } else { 58.0 };
-            assert_eq!(buttons.iter().any(|b| b.id == 10), !cfg!(target_os = "ios"));
+            let start = cx - if cfg!(any(target_os = "ios", target_os = "tvos")) { 46.0 } else { 58.0 };
+            assert_eq!(buttons.iter().any(|b| b.id == 10), !cfg!(any(target_os = "ios", target_os = "tvos")));
             for (id, x, enabled, icon) in [
                 (9, start, true, "icon/mods"),
                 (5, start + 24.0, true, "friends/friends"),
@@ -4354,7 +4354,7 @@ mod classic_tests {
                 (10, start + 96.0, true, ACCOUNT_ICON),
             ]
             .into_iter()
-            .filter(|(id, _, _, _)| *id != 10 || !cfg!(target_os = "ios"))
+            .filter(|(id, _, _, _)| *id != 10 || !cfg!(any(target_os = "ios", target_os = "tvos")))
             {
                 let b = buttons.iter().find(|b| b.id == id).unwrap();
                 assert_eq!(
@@ -4378,7 +4378,7 @@ mod classic_tests {
                     ));
                     title.mode = Mode::Main;
                 }
-                if id == 10 && !cfg!(target_os = "ios") {
+                if id == 10 && !cfg!(any(target_os = "ios", target_os = "tvos")) {
                     assert!(matches!(title.mode, Mode::Account));
                     title.mode = Mode::Main;
                 }
@@ -4489,7 +4489,7 @@ mod classic_tests {
                 .iter()
                 .find(|quad| quad[0].uv == [0.25 + i as f32 * 0.125, 0.0])
                 .unwrap();
-            let x = cx - if cfg!(target_os = "ios") { 46.0 } else { 58.0 } + i as f32 * 24.0 + 3.0;
+            let x = cx - if cfg!(any(target_os = "ios", target_os = "tvos")) { 46.0 } else { 58.0 } + i as f32 * 24.0 + 3.0;
             let y = (batch.height / 4.0).floor() + 48.0 + 72.0 + 3.0;
             assert_eq!(quad[0].pos, [x, y]);
             assert_eq!(quad[2].pos, [x + 15.0, y + 15.0]);

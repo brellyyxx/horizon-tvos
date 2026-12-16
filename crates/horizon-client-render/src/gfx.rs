@@ -1929,7 +1929,7 @@ pub struct Renderer {
 
 // UIKit invokes reloads on its fixed-size main-thread stack. Keep this gate
 // in the actual iOS build as well as the host layout regression.
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 const _: () = assert!(std::mem::size_of::<Renderer>() <= 16 * 1024);
 
 /// `Device::create_shader_module` on a thread with a deep stack. naga's WGSL parser recurses per nested
@@ -5148,7 +5148,7 @@ impl Renderer {
     }
     /// UIKit can change the render view while events or drawing are suspended.
     /// Reconcile its live size before building a frame on the window again.
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     pub fn sync_ios_window_size(&mut self) -> bool {
         if self.targeted() || self.offscreen.is_some() {
             return false;
@@ -7381,7 +7381,7 @@ impl Renderer {
         }
         // UIKit may briefly have neither drawable during an AirPlay handoff.
         // Let the owner's surface retry run before issuing uploads or a frame.
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         if self.surface.is_none() && self.offscreen.is_none() {
             return Ok(false);
         }

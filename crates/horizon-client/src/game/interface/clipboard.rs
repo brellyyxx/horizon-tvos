@@ -54,7 +54,7 @@ impl Game<'_> {
     /// Shift in `keys` without the key being down.
     pub(super) fn has_control_down_with_quirk(&self) -> bool {
         let held = |keys: [KeyCode; 2]| keys.iter().any(|k| self.physical_keys.contains(k));
-        if cfg!(any(target_os = "macos", target_os = "ios")) {
+        if cfg!(any(target_os = "macos", any(target_os = "ios", target_os = "tvos"))) {
             self.touch_effective_modifiers().super_key()
                 || held([KeyCode::SuperLeft, KeyCode::SuperRight])
         } else {
@@ -215,7 +215,7 @@ mod tests {
             crate::game::native_entity_refs::tests::with_game(|game| {
                 game.options.execution_role = crate::game::execution_role::ExecutionRole::Client;
                 game.options.headless = true;
-                let edit = if cfg!(any(target_os = "macos", target_os = "ios")) {
+                let edit = if cfg!(any(target_os = "macos", any(target_os = "ios", target_os = "tvos"))) {
                     winit::keyboard::ModifiersState::SUPER
                 } else {
                     winit::keyboard::ModifiersState::CONTROL

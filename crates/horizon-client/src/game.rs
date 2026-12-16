@@ -9342,11 +9342,11 @@ impl Game<'_> {
             if let WindowEvent::KeyboardInput { event, .. } = &event
                 && event.state == ElementState::Released
                 && let PhysicalKey::Code(key) = event.physical_key
-                && (self.screen_key_released(key) || cfg!(target_os = "ios"))
+                && (self.screen_key_released(key) || cfg!(any(target_os = "ios", target_os = "tvos")))
             {
                 // Screen cancellation must not leave a held keyboard mapping down.
                 self.keys.remove(&key);
-                #[cfg(target_os = "ios")]
+                #[cfg(any(target_os = "ios", target_os = "tvos"))]
                 {
                     self.extras_key(key, false, false);
                 }
@@ -10274,7 +10274,7 @@ impl Game<'_> {
                     if self.key_press_canceled(key, pressed, event.repeat) {
                         return Ok(());
                     }
-                    #[cfg(target_os = "ios")]
+                    #[cfg(any(target_os = "ios", target_os = "tvos"))]
                     self.extras_key(key, pressed, event.repeat);
                     self.native_panel_key_event(
                         key,
@@ -10310,7 +10310,7 @@ impl Game<'_> {
                         return Ok(());
                     }
                     horizon_client::spans::time("recover_device", || self.recover_device())?;
-                    #[cfg(target_os = "ios")]
+                    #[cfg(any(target_os = "ios", target_os = "tvos"))]
                     if self.renderer.as_mut().is_some_and(Renderer::sync_ios_window_size) {
                         self.notify_window_resize();
                         self.sync_presentation_input(event_loop);
@@ -11415,7 +11415,7 @@ pub(crate) fn run_with(
     horizon_world::datafix::set_resources(
         &std::path::absolute(&vanilla_root).unwrap_or_else(|_| vanilla_root.clone()),
     );
-    if !cfg!(any(target_os = "ios", target_os = "android"))
+    if !cfg!(any(any(target_os = "ios", target_os = "tvos"), target_os = "android"))
         && !import_loading_screen(&options)
         && let Some(error) = missing_resources(&vanilla_root, horizon_hooks::engine::get_the_game())
     {

@@ -127,7 +127,7 @@ impl<'a> Game<'a> {
             // UIKit's gesture bridge belongs to the phone, not either client.
             // Drop the departing guest's gestures before the host gets it back.
             self.cancel_touch_for_reload();
-            #[cfg(target_os = "ios")]
+            #[cfg(any(target_os = "ios", target_os = "tvos"))]
             self.suspend_system_keyboard();
         }
         self.splitscreen.active = false;
@@ -205,7 +205,7 @@ pub(super) fn update<'a>(host: &mut Game<'a>, guest: &mut Option<Box<Game<'a>>>)
                 host.touch = Default::default();
                 host.physical_keys.clear();
                 host.debug_keys.reset();
-                #[cfg(target_os = "ios")]
+                #[cfg(any(target_os = "ios", target_os = "tvos"))]
                 host.suspend_system_keyboard();
                 host.physical_buttons.clear();
                 for key in host.keys.release_source(Source::Keyboard) {

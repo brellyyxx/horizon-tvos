@@ -118,21 +118,21 @@ impl Loading {
         );
         // A phone asks its root view controller, not the bundle's `UISupportedInterfaceOrientations`, so
         // declaring landscape in `Info.plist` alone still lets it rotate into portrait under the game.
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let attributes = winit::platform::ios::WindowAttributesExtIOS::with_valid_orientations(
             attributes,
             winit::platform::ios::ValidOrientations::Landscape,
         );
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let attributes =
             winit::platform::ios::WindowAttributesExtIOS::with_prefers_status_bar_hidden(
                 attributes, true,
             );
         // On iOS winit makes the UIWindow's frame out of the inner size, so a desktop size larger than the
         // screen in points crops the game off the right and bottom; with none the window is the screen.
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         let attributes = attributes.with_inner_size(winit::dpi::LogicalSize::new(size[0], size[1]));
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         let _ = size;
         // `--offscreen` renders into a texture: its window would only show white.
         let window_step = startup::step("window.create");
@@ -427,7 +427,7 @@ impl Loading {
         if horizon_ios_launcher::covered() {
             return;
         }
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         if self
             .renderer
             .as_mut()
@@ -1112,7 +1112,7 @@ pub(super) fn startup_audio(
     if !output {
         return Audio::silent(source);
     }
-    #[cfg(all(target_os = "ios", feature = "audio"))]
+    #[cfg(all(any(target_os = "ios", target_os = "tvos"), feature = "audio"))]
     if std::env::var_os("HORIZON_NO_AUDIO").is_none() {
         horizon_airplay::audio::start();
     }

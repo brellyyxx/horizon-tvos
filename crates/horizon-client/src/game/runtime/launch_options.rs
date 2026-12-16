@@ -191,7 +191,7 @@ impl Options {
         // On a phone, the folder an import unpacked into `Documents` is the one a player can reach. On
         // Linux, the game files a start downloaded live in the game's home (`import::home`). A desktop
         // without them gives the answer it has always given.
-        let sandbox = if cfg!(any(target_os = "ios", target_os = "android")) {
+        let sandbox = if cfg!(any(any(target_os = "ios", target_os = "tvos"), target_os = "android")) {
             std::env::current_dir().ok()
         } else if cfg!(target_os = "linux") {
             Some(horizon_client::import::home())

@@ -895,7 +895,7 @@ impl ApplicationHandler for Split<'_> {
         }
         // Native iOS controllers currently expose input only. Desktop output
         // still uses each player's own impulse-trigger settings.
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
         {
             self.pads.play_rumbles(
                 &mut self.host.pad,
@@ -932,7 +932,7 @@ impl ApplicationHandler for Split<'_> {
             .chain(self.guests.iter().map(|g| g.game.framerate_limit()))
             .max()
             .unwrap_or(60);
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "tvos"))]
         self.host.publish_frame_rate(limit);
         let refresh_hz = self
             .surfaces

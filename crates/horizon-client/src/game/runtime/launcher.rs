@@ -30,7 +30,7 @@ fn launcher_visibility(window: Option<&winit::window::Window>, visible: bool) ->
         horizon_ios_launcher::commit_start();
     }
     horizon_ios_launcher::set_covered(visible);
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     if let Some(window) = window {
         use winit::platform::ios::{ValidOrientations, WindowExtIOS};
         window.set_preferred_frame_rate(if visible { None } else { Some(120) });
@@ -40,7 +40,7 @@ fn launcher_visibility(window: Option<&winit::window::Window>, visible: bool) ->
             ValidOrientations::Landscape
         });
     }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     let _ = window;
     true
 }

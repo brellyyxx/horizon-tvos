@@ -1241,7 +1241,7 @@ fn build_overlay_uncached(
             }
         }
     };
-    let extracted: io::Result<()> = if cfg!(any(target_os = "ios", target_os = "android")) {
+    let extracted: io::Result<()> = if cfg!(any(any(target_os = "ios", target_os = "tvos"), target_os = "android")) {
         // Each entry is decoded into a Vec. Parallel inflation multiplies that
         // peak on memory-constrained devices; retain parallel work on desktop.
         extract.iter().try_for_each(inflate)

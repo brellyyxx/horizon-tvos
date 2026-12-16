@@ -49,7 +49,7 @@ pub struct ConnectedController {
     pub state: Snapshot,
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 mod ios {
     use super::{ConnectedController, Controller, Snapshot};
     use objc2::rc::Retained;
@@ -174,26 +174,26 @@ mod ios {
 
 /// Every controller iOS has paired.
 pub fn controllers() -> Vec<Controller> {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     return ios::controllers();
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     Vec::new()
 }
 
 /// Every connected extended gamepad and its inputs, read on the main thread.
 /// Unlike `active`, this does not change seats when another pad was used last.
 pub fn snapshots() -> Vec<ConnectedController> {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     return ios::snapshots();
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     Vec::new()
 }
 
 /// The connected pads and the active pad's ID from the same main-thread poll.
 pub fn snapshots_with_active() -> (Vec<ConnectedController>, Option<u64>) {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     return ios::snapshots_with_active();
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     (Vec::new(), None)
 }
 
@@ -212,19 +212,19 @@ pub fn active() -> Option<Snapshot> {
 
 /// Whether an external keyboard is currently attached (main-thread UIKit input use only).
 pub fn keyboard_connected() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     // SAFETY: a read-only GameController class property, on the game's main thread.
     return unsafe { objc2_game_controller::GCKeyboard::coalescedKeyboard().is_some() };
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     false
 }
 
 /// Whether a hardware mouse is currently attached (main-thread UIKit input use only).
 pub fn mouse_connected() -> bool {
-    #[cfg(target_os = "ios")]
+    #[cfg(any(target_os = "ios", target_os = "tvos"))]
     // SAFETY: a read-only GameController class property, on the game's main thread.
     return unsafe { !objc2_game_controller::GCMouse::mice().is_empty() };
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(not(any(target_os = "ios", target_os = "tvos")))]
     false
 }
 

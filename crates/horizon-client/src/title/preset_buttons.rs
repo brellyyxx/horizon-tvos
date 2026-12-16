@@ -80,7 +80,7 @@ impl Title {
                     ),
                     ("horizon.account", "Microsoft Account", 10, ACCOUNT_ICON),
                 ];
-                let icons = &icons[..if cfg!(target_os = "ios") { 4 } else { 5 }];
+                let icons = &icons[..if cfg!(any(target_os = "ios", target_os = "tvos")) { 4 } else { 5 }];
                 let start = cx - (icons.len() as f32 * 24.0 - 4.0) / 2.0;
                 for (i, &(key, plain, id, icon)) in icons.iter().enumerate() {
                     let mut button = b(

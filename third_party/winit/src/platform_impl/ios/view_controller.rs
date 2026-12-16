@@ -82,6 +82,7 @@ declare_class!(
 
 impl WinitViewController {
     pub(crate) fn set_pointer_locked(&self, locked: bool) {
+        if cfg!(target_os = "tvos") { return; }
         if self.ivars().pointer_locked.replace(locked) != locked {
             // Public UIKit API, available since iPadOS 14 (Horizon requires 16).
             let _: () = unsafe { msg_send![self, setNeedsUpdateOfPrefersPointerLocked] };
@@ -89,11 +90,13 @@ impl WinitViewController {
     }
 
     pub(crate) fn set_prefers_status_bar_hidden(&self, val: bool) {
+        if cfg!(target_os = "tvos") { return; }
         self.ivars().prefers_status_bar_hidden.set(val);
         self.setNeedsStatusBarAppearanceUpdate();
     }
 
     pub(crate) fn set_preferred_status_bar_style(&self, val: StatusBarStyle) {
+        if cfg!(target_os = "tvos") { return; }
         let val = match val {
             StatusBarStyle::Default => UIStatusBarStyle::Default,
             StatusBarStyle::LightContent => UIStatusBarStyle::LightContent,
@@ -104,6 +107,7 @@ impl WinitViewController {
     }
 
     pub(crate) fn set_prefers_home_indicator_auto_hidden(&self, val: bool) {
+        if cfg!(target_os = "tvos") { return; }
         self.ivars().prefers_home_indicator_auto_hidden.set(val);
         let os_capabilities = app_state::os_capabilities();
         if os_capabilities.home_indicator_hidden {
@@ -114,6 +118,7 @@ impl WinitViewController {
     }
 
     pub(crate) fn set_preferred_screen_edges_deferring_system_gestures(&self, val: ScreenEdge) {
+        if cfg!(target_os = "tvos") { return; }
         let val = {
             assert_eq!(
                 val.bits() & !ScreenEdge::ALL.bits(),
@@ -138,6 +143,7 @@ impl WinitViewController {
         mtm: MainThreadMarker,
         valid_orientations: ValidOrientations,
     ) {
+        if cfg!(target_os = "tvos") { return; }
         let mask = match (
             valid_orientations,
             UIDevice::currentDevice(mtm).userInterfaceIdiom(),
