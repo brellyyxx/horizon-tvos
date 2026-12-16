@@ -502,6 +502,8 @@ impl WinitView {
     }
 
     fn handle_touches(&self, touches: &NSSet<UITouch>) {
+        // The Siri Remote's touch surface is not a screen; the game is played with a controller.
+        if cfg!(target_os = "tvos") { return; }
         let Some(window) = self.window() else { return };
         let mut touch_events = Vec::new();
         let os_supports_force = app_state::os_capabilities().force_touch;

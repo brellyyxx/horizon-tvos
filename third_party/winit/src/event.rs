@@ -657,7 +657,7 @@ pub struct KeyEvent {
 
 /// Construct raw virtual-control key edges on iOS, without a character event.
 /// This lets an embedded touch keyboard use the ordinary screen key handlers.
-#[cfg(target_os="ios")]
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
 impl KeyEvent {
     pub fn from_virtual_key(key:crate::keyboard::KeyCode,state:ElementState)->Self {
         Self{physical_key:crate::keyboard::PhysicalKey::Code(key),

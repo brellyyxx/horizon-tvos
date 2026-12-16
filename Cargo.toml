@@ -1,5 +1,5 @@
 [workspace]
-exclude = ["launcher", "crates/horizon-android", "crates/horizon-telemetry-server", "crates/horizon-mod-registry", "third_party/wgpu-hal", "third_party/cpal", "third_party/mach2", "third_party/coreaudio-rs", "third_party/winit", "third_party/java_regex", "third_party/naga", "third_party/libmimalloc-sys", "tools/fixtures/paper-trace-mod"]
+exclude = ["launcher", "crates/horizon-android", "crates/horizon-telemetry-server", "crates/horizon-mod-registry", "third_party/wgpu-hal", "third_party/cpal", "third_party/dispatch", "third_party/open", "third_party/wasmtime", "third_party/mach2", "third_party/coreaudio-rs", "third_party/winit", "third_party/java_regex", "third_party/naga", "third_party/libmimalloc-sys", "tools/fixtures/paper-trace-mod"]
 members = [
     "crates/horizon-guest-stack",
     "crates/horizon-mod-vocab",
@@ -113,11 +113,14 @@ large_enum_variant = "allow"
 # hung the GPU until the kernel's Xid 109 timeout lost the device.
 # Drop this and the folder once a wgpu release has these fixes.
 [patch.crates-io]
-# tvOS audio: upstream with "tvos" added to its iOS gates.
+# Apple TV: upstream crates with "tvos" added where they only knew "ios". open cannot launch
+# anything there, and wasmtime skips sigaltstack, which tvOS prohibits.
 coreaudio-rs = { path = "third_party/coreaudio-rs" }
-# tvOS audio: upstream with "tvos" added to its iOS gates.
 cpal = { path = "third_party/cpal" }
+dispatch = { path = "third_party/dispatch" }
 mach2 = { path = "third_party/mach2" }
+open = { path = "third_party/open" }
+wasmtime = { path = "third_party/wasmtime" }
 # Java 25 matching fixes and pinned Unicode 16 facts; see third_party/java_regex/HORIZON.md.
 java_regex = { path = "third_party/java_regex" }
 wgpu-hal = { path = "third_party/wgpu-hal" }
