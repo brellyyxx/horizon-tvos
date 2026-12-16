@@ -32,7 +32,7 @@ jobs:
         with:
           cache-on-failure: true
       - name: Build the game
-        run: cargo build --release --locked --target aarch64-apple-tvos -p horizon-official --no-default-features --features audio,horizon-extras
+        run: cargo build --release --locked --keep-going --target aarch64-apple-tvos -p horizon-official --no-default-features --features audio,horizon-extras
       - name: Bundle the unsigned .ipa
         run: |
           set -euo pipefail

@@ -1,5 +1,5 @@
 [workspace]
-exclude = ["launcher", "crates/horizon-android", "crates/horizon-telemetry-server", "crates/horizon-mod-registry", "third_party/wgpu-hal", "third_party/cpal", "third_party/coreaudio-rs", "third_party/winit", "third_party/java_regex", "third_party/naga", "third_party/libmimalloc-sys", "tools/fixtures/paper-trace-mod"]
+exclude = ["launcher", "crates/horizon-android", "crates/horizon-telemetry-server", "crates/horizon-mod-registry", "third_party/wgpu-hal", "third_party/cpal", "third_party/mach2", "third_party/coreaudio-rs", "third_party/winit", "third_party/java_regex", "third_party/naga", "third_party/libmimalloc-sys", "tools/fixtures/paper-trace-mod"]
 members = [
     "crates/horizon-guest-stack",
     "crates/horizon-mod-vocab",
@@ -117,6 +117,7 @@ large_enum_variant = "allow"
 coreaudio-rs = { path = "third_party/coreaudio-rs" }
 # tvOS audio: upstream with "tvos" added to its iOS gates.
 cpal = { path = "third_party/cpal" }
+mach2 = { path = "third_party/mach2" }
 # Java 25 matching fixes and pinned Unicode 16 facts; see third_party/java_regex/HORIZON.md.
 java_regex = { path = "third_party/java_regex" }
 wgpu-hal = { path = "third_party/wgpu-hal" }
