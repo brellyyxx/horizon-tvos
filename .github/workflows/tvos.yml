@@ -3,6 +3,7 @@ name: tvos
 on:
   push:
     branches: [main]
+    paths-ignore: [".github/workflows/tvos-sim.yml"]
   workflow_dispatch:
 permissions:
   contents: read
